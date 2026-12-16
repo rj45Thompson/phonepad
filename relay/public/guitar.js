@@ -91,7 +91,7 @@ class Link {                                      // one socket to the relay; ta
       const pong = JSON.stringify({ t: 'pong', id: m.id });
       if (direct) this.direct.send(pong); else this.sendRelay(pong);
     } else if (m.t === 'sig') this.direct.signal(m.d).catch((e) => this.page.status('Direct link failed: ' + e.message));
-    else if (m.t === 'rumble') buzz(m.ms);
+    else if (m.t === 'rumble') { buzz(m.ms); if (this.page.guitar) this.page.guitar.judged(m.ms); }
     else if (m.t === 'layout') this.page.layout(m.layout, m.labels);
     else if (m.t === 'host_gone') { this.closedOnPurpose = true; this.page.ended('The game has closed.'); }
     else if (m.t === 'error') {
@@ -240,11 +240,13 @@ class Guitar {
     const neck = Object.assign(document.createElement('div'), { className: 'neck', id: 'neck' });
     this.pulse = Object.assign(document.createElement('i'), { className: 'pulse' });
     neck.append(this.pulse);
+    this.ouch = Object.assign(document.createElement('i'), { className: 'ouch' });
+    neck.append(this.ouch);
     FRETS.forEach((f, lane) => {
       const el = document.createElement('div');
       el.className = 'fret f' + lane;
       el.dataset.button = String(f.button);
-      el.innerHTML = '<i class="burst"></i><i class="gem"></i><span class="eyes"><b></b><b></b></span><i class="drip"></i><small></small>';
+      el.innerHTML = '<i class="lit"></i><i class="burst"></i><i class="gem"></i><span class="eyes"><b></b><b></b></span><i class="drip"></i><small></small>';
       el.querySelector('small').textContent = f.name;
       neck.append(el);
       new ButtonControl(el, (down) => { state.button(f.button, down); if (down) this.pressed(el); });
@@ -318,7 +320,16 @@ class Guitar {
       if (skin === 'trippy') this.shout('WHOA');
     }
   }
+  // How the last note went, from the game: a 12 ms buzz is a hit (the fret just pressed flashes), 61 ms a miss (red).
+  // Each flash is a layer that is already there and only changes opacity: nothing is laid out or repainted mid-song.
+  judged(ms) {
+    const fx = (window.__feel = window.__feel || { hit: 0, miss: 0 });
+    const flash = (el) => { if (el && el.animate) el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out' }); };
+    if (ms === 12) { fx.hit++; flash(this.last && this.last.querySelector('.lit')); }
+    else if (ms === 61) { fx.miss++; flash(this.ouch); }
+  }
   pressed(el) {
+    this.last = el;
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
     if (document.body.dataset.skin === 'chicken' && Math.random() < 0.18) this.shout(['bawk', 'BAWK!', 'cluck', 'b-gawk!'][Math.floor(Math.random() * 4)]);
   }

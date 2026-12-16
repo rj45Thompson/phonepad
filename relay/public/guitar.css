@@ -176,3 +176,10 @@ body.beating .neck .pulse { animation: beat var(--beat, 500ms) ease-out infinite
 [data-skin="trippy"] .neck .pulse { border-color: #ff4fd8; }
 [data-skin="chicken"] .neck .pulse { border-color: #c0392b; }
 @media (prefers-reduced-motion: reduce) { body.beating .neck .pulse { animation: none; } }
+
+/* How the note went: a lit layer over the fret on a hit, a red ring over the neck on a miss. Only opacity moves. */
+.fret .lit { position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; will-change: opacity;
+  background: color-mix(in srgb, var(--c) 50%, transparent); }
+.neck .ouch { position: absolute; inset: -3px; border-radius: 20px; opacity: 0; pointer-events: none; will-change: opacity;
+  border: 5px solid #ff2436; box-shadow: inset 0 0 40px 6px rgba(255,36,54,.6); }
+@media (prefers-reduced-motion: reduce) { .fret .lit, .neck .ouch { display: none; } }
