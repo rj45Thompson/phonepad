@@ -105,3 +105,20 @@ body[data-skin="chicken"] #seatTag, body[data-skin="chicken"] #link { color: #4a
 @media (prefers-reduced-motion: reduce) { .fx i, .fret .eyes b::after, .say.go { animation: none !important; } }
 body[data-skin="chicken"] .gbtn.star { color: #7a2e00; border-color: #c0392b; background: #fffbe8; }
 body[data-skin="chicken"] .gbtn.pause { color: #4a2c00; border-color: #7a4a00; background: #fffbe8aa; }
+/* Meshy skin art (12-16): a picture behind each skin, made with Meshy and baked to still images (the pad barely moves, so it costs
+   nothing at play time). The neck keeps a dark scrim so the frets stay readable; the fire skin's flames still play on top. */
+body[data-skin="stage"] { background: #07091a url(skin-stage.webp) center / cover no-repeat; }
+body[data-skin="stage"] .neck { background: linear-gradient(90deg, #120a1ccc, #1c1030d9 50%, #120a1ccc); }
+body[data-skin="fire"] { background: #140503 url(skin-fire.webp) center bottom / cover no-repeat; }
+body[data-skin="chicken"] { background: #e9b24a url(skin-chicken.webp) center / cover no-repeat; }
+body[data-skin="chicken"] .neck { background: #f7d56ad9; }
+
+/* The skins' pictures (made with Meshy, baked to still images): the scene fills the screen, and the neck is a dark
+   (or, for the chicken, straw) panel over it so the frets read the same on every skin. */
+body[data-skin="stage"] { background: #05060f url(skin-stage.webp) center / cover no-repeat; }
+body[data-skin="stage"] .neck { background: rgba(10, 8, 20, .72); backdrop-filter: blur(2px); }
+body[data-skin="fire"] { background: #140503 url(skin-fire.webp) center / cover no-repeat; }
+body[data-skin="fire"] .neck { background: rgba(20, 4, 2, .7); }
+body[data-skin="chicken"] { background: #f3d58a url(skin-chicken.webp) center / cover no-repeat; }
+body[data-skin="chicken"] .neck { background: rgba(247, 213, 106, .9); }
+body[data-skin="fire"] .gbtn.pause, body[data-skin="stage"] .gbtn.pause { background: rgba(10, 6, 12, .75); color: #e9edf5; border-color: #8a93a6; }

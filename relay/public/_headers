@@ -13,3 +13,5 @@
   Cache-Control: no-cache
 /guitar.css
   Cache-Control: no-cache
+/skin-*.webp
+  Cache-Control: public, max-age=86400
