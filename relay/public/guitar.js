@@ -227,8 +227,8 @@ const FRETS = [
   { name: 'GREEN', button: 0 }, { name: 'RED', button: 1 }, { name: 'YELLOW', button: 3 }, { name: 'BLUE', button: 2 }, { name: 'ORANGE', button: 5 },
 ];
 const STAR = 4, PAUSE = 9;
-const SKINS = [['scripted', 'Scripted'], ['stage', 'Stage'], ['fire', 'Fire'], ['chicken', 'Chicken']];
-const MOODS = new Set(['stage', 'fire', 'chicken']);
+const SKINS = [['scripted', 'Scripted'], ['stage', 'Stage'], ['fire', 'Fire'], ['chicken', 'Chicken'], ['melt', 'Melt'], ['trippy', 'Trippy']];
+const MOODS = new Set(['stage', 'fire', 'chicken', 'melt', 'trippy']);
 class Guitar {
   constructor(root, state) {
     this.root = root; this.state = state; this.current = 'stage';
@@ -241,7 +241,7 @@ class Guitar {
       const el = document.createElement('div');
       el.className = 'fret f' + lane;
       el.dataset.button = String(f.button);
-      el.innerHTML = '<i class="gem"></i><span class="eyes"><b></b><b></b></span><small></small>';
+      el.innerHTML = '<i class="burst"></i><i class="gem"></i><span class="eyes"><b></b><b></b></span><i class="drip"></i><small></small>';
       el.querySelector('small').textContent = f.name;
       neck.append(el);
       new ButtonControl(el, (down) => { state.button(f.button, down); if (down) this.pressed(el); });
@@ -253,13 +253,13 @@ class Guitar {
     pause.className = 'gbtn pause'; pause.dataset.button = String(PAUSE); pause.textContent = 'PAUSE';
     new ButtonControl(pause, (down) => state.button(PAUSE, down));
     const fx = Object.assign(document.createElement('div'), { className: 'fx', ariaHidden: 'true' });
-    fx.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>';
+    fx.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b class="swirl"></b>';
     this.say = Object.assign(document.createElement('div'), { className: 'say' });
     root.append(fx, neck, star, pause, this.say);
     // Warm-up: a copy of the pad in every skin, drawn invisibly for a few seconds after joining, so the graphics card
     // builds what each skin needs (flames, glows, pictures) now and not mid-song (that first build stalled the phone
     // for 0.4 s on its first switch to fire, and dropped taps with it).
-    for (const skin of ['stage', 'fire', 'chicken']) {
+    for (const skin of ['stage', 'fire', 'chicken', 'melt', 'trippy']) {
       const warm = document.createElement('div');
       warm.className = 'warm'; warm.dataset.skin = skin; warm.setAttribute('aria-hidden', 'true');
       warm.innerHTML = fx.outerHTML + neck.outerHTML + star.outerHTML;
@@ -277,9 +277,9 @@ class Guitar {
   }
   // b16 from the game: "mood:" and a letter per seat, 1 to 4 (s stage, f fire, c chicken); this phone is seat + 1
   mood(text, seat) {
-    const m = /^mood:([sfc-]{1,4})/.exec(String(text || ''));
+    const m = /^mood:([sfcmt-]{1,4})/.exec(String(text || ''));
     const letter = m ? m[1][Number(seat)] : null;
-    const mood = { s: 'stage', f: 'fire', c: 'chicken' }[letter];
+    const mood = { s: 'stage', f: 'fire', c: 'chicken', m: 'melt', t: 'trippy' }[letter];
     if (mood && MOODS.has(mood)) this.current = mood;
     this.apply();
   }
@@ -290,6 +290,8 @@ class Guitar {
       (window.__skins = window.__skins || []).push(skin);   // what it has worn, for the browser test
       if (skin === 'chicken') this.shout('BAWK!');
       if (skin === 'fire') this.shout('ON FIRE!');
+      if (skin === 'melt') this.shout('MELTDOWN');
+      if (skin === 'trippy') this.shout('WHOA');
     }
   }
   pressed(el) {

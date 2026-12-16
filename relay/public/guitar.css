@@ -130,3 +130,40 @@ body { background: #07091a; }
   opacity: .001; }
 .warm { position: absolute; inset: 0; opacity: .01; pointer-events: none; z-index: -1; }
 .warm .fx { opacity: 1; }
+
+/* A burst in the fret's colour under the thumb on every press (Rez-style): transform and opacity only. */
+.fret .burst { position: absolute; left: 50%; bottom: 14%; width: 90%; aspect-ratio: 1; margin-left: -45%; border-radius: 50%;
+  border: 6px solid var(--c); opacity: 0; pointer-events: none; }
+.fret.pop .burst { animation: burst .35s ease-out; }
+@keyframes burst { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.5); } }
+.fret .drip { display: none; }
+
+/* Melt (a long run just broke): the fire picture cooled, the gems sag and drip. The fret boxes do not move. */
+[data-skin="melt"] { background: #1a0a05 url(skin-fire.webp) center / cover no-repeat; }
+[data-skin="melt"] .neck { background: rgba(30, 12, 6, .78); }
+[data-skin="melt"] .fret .gem { transform-origin: 50% 0; animation: sag 1.8s ease-in-out infinite alternate; }
+@keyframes sag { 0% { transform: scaleY(1) scaleX(1); } 100% { transform: scaleY(1.35) scaleX(.86) translateY(6%); border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; } }
+[data-skin="melt"] .fret .drip { display: block; position: absolute; left: 47%; top: 62%; width: 10px; height: 26px; border-radius: 5px 5px 50% 50%;
+  background: var(--c); opacity: .85; animation: drip 1.1s ease-in infinite; }
+.fret.f1 .drip { animation-delay: -.3s !important; } .fret.f2 .drip { animation-delay: -.7s !important; }
+.fret.f3 .drip { animation-delay: -.5s !important; } .fret.f4 .drip { animation-delay: -.9s !important; }
+@keyframes drip { 0% { transform: translateY(0) scaleY(.4); opacity: .9; } 80% { opacity: .9; } 100% { transform: translateY(70px) scaleY(1.1); opacity: 0; } }
+[data-skin="melt"] .say { text-shadow: 0 3px 0 #000, 0 0 24px #ff3d00; }
+
+/* Trippy (star power): a slowly turning colour wheel behind everything, the gems wobble. */
+.fx .swirl { display: none; }
+[data-skin="trippy"] { background: #0a0418; }
+[data-skin="trippy"] .fx { opacity: 1; }
+[data-skin="trippy"] .fx i { display: none; }
+[data-skin="trippy"] .fx .swirl { display: block; position: absolute; left: 50%; top: 50%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax;
+  background: repeating-conic-gradient(#ff4fd8 0 10deg, #6ad7ff 10deg 20deg, #ffe27a 20deg 30deg, #31f261 30deg 40deg);
+  opacity: .6; animation: swirl 6s linear infinite; will-change: transform; }
+@keyframes swirl { to { transform: rotate(360deg); } }
+[data-skin="trippy"] .neck { background: rgba(10, 4, 24, .7); }
+[data-skin="trippy"] .fret { background: rgba(10, 4, 24, .6); }
+[data-skin="trippy"] .gbtn { background: rgba(10, 4, 24, .85); }
+[data-skin="trippy"] .fret .gem { animation: wobble .9s ease-in-out infinite alternate; }
+.fret.f1 .gem { animation-delay: -.2s; } .fret.f2 .gem { animation-delay: -.4s; } .fret.f3 .gem { animation-delay: -.6s; } .fret.f4 .gem { animation-delay: -.8s; }
+@keyframes wobble { 0% { transform: rotate(-8deg) scale(.95); } 100% { transform: rotate(8deg) scale(1.06); } }
+[data-skin="trippy"] .say { text-shadow: 0 3px 0 #000, 0 0 24px #ff4fd8, 0 0 40px #6ad7ff; }
+@media (prefers-reduced-motion: reduce) { [data-skin] .fx .swirl, [data-skin] .fret .gem, [data-skin] .fret .drip { animation: none !important; } }
