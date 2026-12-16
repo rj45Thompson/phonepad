@@ -237,6 +237,8 @@ class Guitar {
     this.pictures = ['stage', 'fire', 'chicken'].map((n) => { const img = new Image(); img.decoding = 'async'; img.src = 'skin-' + n + '.webp'; img.decode().catch(() => {}); return img; });
     try { this.pick = sessionStorage.getItem('jukebox:skin') || 'scripted'; } catch { this.pick = 'scripted'; }
     const neck = Object.assign(document.createElement('div'), { className: 'neck', id: 'neck' });
+    this.pulse = Object.assign(document.createElement('i'), { className: 'pulse' });
+    neck.append(this.pulse);
     FRETS.forEach((f, lane) => {
       const el = document.createElement('div');
       el.className = 'fret f' + lane;
@@ -282,6 +284,27 @@ class Guitar {
     const mood = { s: 'stage', f: 'fire', c: 'chicken', m: 'melt', t: 'trippy' }[letter];
     if (mood && MOODS.has(mood)) this.current = mood;
     this.apply();
+  }
+  // b15 from the game: "bpm:174@345" (345 ms into the beat, as the room sees it); "bpm:0" = the song is over.
+  // The neck's glow breathes on every beat: one CSS animation, restarted in step with the game's beat.
+  beat(text) {
+    const m = /^bpm:(\d{1,3})@(\d{1,4})$/.exec(String(text || ''));
+    const on = !!(m && Number(m[1]) > 0);
+    document.body.classList.toggle('beating', on);
+    if (!on) { this.beatKey = null; return; }
+    const beatMs = 60000 / Number(m[1]), into = Number(m[2]);
+    const key = m[1];
+    // restart only when the tempo changes or the pulse has drifted off the beat by more than 40 ms
+    const now = performance.now();
+    const drift = this.beatKey === key ? Math.abs((((now - this.beatT0) % beatMs) + beatMs) % beatMs - into) : Infinity;
+    if (Number.isFinite(drift) && (drift < 40 || beatMs - drift < 40)) return;
+    this.beatKey = key; this.beatT0 = now - into;
+    const p = this.pulse;
+    p.style.setProperty('--beat', beatMs + 'ms');
+    p.style.animation = 'none'; void p.offsetWidth;
+    p.style.animation = '';
+    p.style.animationDelay = (-into) + 'ms';
+    (window.__beats = window.__beats || []).push({ bpm: Number(m[1]), into });
   }
   apply() {
     const skin = this.pick === 'scripted' ? this.current : this.pick;
@@ -347,6 +370,7 @@ class ControllerPage {
     labels = labels || {};
     if (!this.guitar) { $('controls').replaceChildren(); this.slider = null; this.state.clear(); this.guitar = new Guitar($('controls'), this.state); $('tiltBtn').hidden = true; }
     this.guitar.mood(labels.b16, this.seat);
+    this.guitar.beat(labels.b15);
   }
   key(root, i, label, css, cls = 'key', named = false) {   // named: the game's label is the button's face, not a caption under it
     const el = document.createElement('div');

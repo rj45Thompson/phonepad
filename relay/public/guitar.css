@@ -167,3 +167,12 @@ body { background: #07091a; }
 @keyframes wobble { 0% { transform: rotate(-8deg) scale(.95); } 100% { transform: rotate(8deg) scale(1.06); } }
 [data-skin="trippy"] .say { text-shadow: 0 3px 0 #000, 0 0 24px #ff4fd8, 0 0 40px #6ad7ff; }
 @media (prefers-reduced-motion: reduce) { [data-skin] .fx .swirl, [data-skin] .fret .gem, [data-skin] .fret .drip { animation: none !important; } }
+
+/* The beat: the neck's edge glows on every beat of the song while it plays (transform and opacity only). */
+.neck .pulse { position: absolute; inset: -3px; border-radius: 20px; border: 3px solid #fff; opacity: 0; pointer-events: none; }
+body.beating .neck .pulse { animation: beat var(--beat, 500ms) ease-out infinite; }
+@keyframes beat { 0% { opacity: .75; transform: scale(1.012); } 45% { opacity: .08; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+[data-skin="fire"] .neck .pulse, [data-skin="melt"] .neck .pulse { border-color: #ffb347; }
+[data-skin="trippy"] .neck .pulse { border-color: #ff4fd8; }
+[data-skin="chicken"] .neck .pulse { border-color: #c0392b; }
+@media (prefers-reduced-motion: reduce) { body.beating .neck .pulse { animation: none; } }
