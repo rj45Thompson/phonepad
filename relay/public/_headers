@@ -7,3 +7,9 @@
   Cache-Control: no-cache
 /
   Cache-Control: no-cache
+/guitar.html
+  Cache-Control: no-cache
+/guitar.js
+  Cache-Control: no-cache
+/guitar.css
+  Cache-Control: no-cache

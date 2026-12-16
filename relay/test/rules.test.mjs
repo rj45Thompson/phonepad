@@ -16,6 +16,8 @@ test('UC-1.1: a room code is 4 letters with no look-alikes, and a typed code is 
 
 test('UC-1.1: the join address carries the code in the hash, and the QR code is square 0/1 rows', () => {
   assert.equal(R.joinUrl('https://r.example/', 'KDRX'), 'https://r.example/#KDRX');
+  assert.equal(R.joinUrl('https://r.example', 'KDRX', 'guitar'), 'https://r.example/guitar#KDRX', 'the guitar layout opens the guitar page');
+  assert.equal(R.joinUrl('https://r.example', 'KDRX', 'drive'), 'https://r.example/#KDRX');
   const q = R.qrBits('https://r.example/#KDRX');
   assert.ok(q.n >= 21 && (q.n - 17) % 4 === 0, 'a QR side is 17 + 4 x version modules');
   assert.equal(q.bits.length, q.n * q.n);

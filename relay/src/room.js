@@ -67,7 +67,7 @@ export class Room extends DurableObject {
     if (!room) {                                 // UC-1.1: the first message opens the room
       const h = R.readHello(raw);
       if (!h.ok) { send(ws, { t: 'error', why: h.why }); return shut(ws, 4400, h.why.slice(0, 120)); }
-      const join = R.joinUrl(who.self, who.code);
+      const join = R.joinUrl(who.self, who.code, h.hello.layout);
       const open = { ...h.hello, code: who.code, join };
       await this.ctx.storage.put('room', open);
       return send(ws, { t: 'room', code: who.code, join, qr: R.qrBits(join), layout: open.layout, seats: open.seats });

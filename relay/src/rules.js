@@ -5,7 +5,8 @@ import qrcode from 'qrcode-generator';
 // room codes: 4 letters with no look-alikes (no I, O), easy to read off a TV and type on a phone (UC-1.1, UC-1.2)
 export const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const CODE_LENGTH = 4;
-export const LAYOUTS = ['pad', 'drive'];
+// 'guitar' is Juke Box Legend's phone guitar (public/guitar.*): the phones open that page instead of pad.js's.
+export const LAYOUTS = ['pad', 'drive', 'guitar'];
 export const BUTTONS = 17;                       // the W3C standard gamepad: buttons 0-16 (16 = home)
 export const MAX_SEATS = 8;
 export const REJOIN_MS = 30000;                  // UC-1 alternate 2c: a phone that drops gets its seat back within this
@@ -24,8 +25,8 @@ export function readCode(s) {                    // a typed code: case and space
   return c;
 }
 
-export function joinUrl(origin, code) {          // the address the QR code holds; the code rides in the hash, never sent to a server
-  return origin.replace(/\/$/, '') + '/#' + code;
+export function joinUrl(origin, code, layout = 'pad') {   // the address the QR code holds; the code rides in the hash, never sent to a server
+  return origin.replace(/\/$/, '') + (layout === 'guitar' ? '/guitar' : '/') + '#' + code;
 }
 
 export function qrBits(text) {                   // UC-1.1: the QR code as rows of 0/1, drawn by each host its own way
