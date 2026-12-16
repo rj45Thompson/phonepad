@@ -232,8 +232,11 @@ const MOODS = new Set(['stage', 'fire', 'chicken']);
 class Guitar {
   constructor(root, state) {
     this.root = root; this.state = state; this.current = 'stage';
+    // Every skin's picture is fetched and decoded now, at the join, so changing skin mid-song costs nothing (decoding
+    // the big lava picture on the first switch to fire stalled the phone for 0.4 s, and its taps with it).
+    this.pictures = ['stage', 'fire', 'chicken'].map((n) => { const img = new Image(); img.decoding = 'async'; img.src = 'skin-' + n + '.webp'; img.decode().catch(() => {}); return img; });
     try { this.pick = sessionStorage.getItem('jukebox:skin') || 'scripted'; } catch { this.pick = 'scripted'; }
-    const neck = Object.assign(document.createElement('div'), { className: 'neck' });
+    const neck = Object.assign(document.createElement('div'), { className: 'neck', id: 'neck' });
     FRETS.forEach((f, lane) => {
       const el = document.createElement('div');
       el.className = 'fret f' + lane;
@@ -253,6 +256,17 @@ class Guitar {
     fx.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>';
     this.say = Object.assign(document.createElement('div'), { className: 'say' });
     root.append(fx, neck, star, pause, this.say);
+    // Warm-up: a copy of the pad in every skin, drawn invisibly for a few seconds after joining, so the graphics card
+    // builds what each skin needs (flames, glows, pictures) now and not mid-song (that first build stalled the phone
+    // for 0.4 s on its first switch to fire, and dropped taps with it).
+    for (const skin of ['stage', 'fire', 'chicken']) {
+      const warm = document.createElement('div');
+      warm.className = 'warm'; warm.dataset.skin = skin; warm.setAttribute('aria-hidden', 'true');
+      warm.innerHTML = fx.outerHTML + neck.outerHTML + star.outerHTML;
+      for (const el of warm.querySelectorAll('[id], [data-button]')) { el.removeAttribute('id'); el.removeAttribute('data-button'); }
+      root.append(warm);
+      setTimeout(() => warm.remove(), 4000);
+    }
     const sel = document.createElement('select');
     sel.id = 'skin'; sel.setAttribute('aria-label', 'Skin');
     for (const [v, t] of SKINS) sel.append(new Option(t, v));

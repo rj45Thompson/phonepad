@@ -76,49 +76,57 @@ body { background: #07091a; }
   70% { opacity: 1; transform: translate(-50%, -60%) scale(1) rotate(-2deg); } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
 
 /* Fire: flames lick up behind the neck, the fret edges glow like embers. */
-body[data-skin="fire"] { background: #140503; }
-body[data-skin="fire"] .fx { opacity: 1; }
-body[data-skin="fire"] .fx i { position: absolute; bottom: -30%; width: 22%; height: 80%; border-radius: 50% 50% 20% 20%;
-  background: radial-gradient(ellipse at 50% 90%, #fff6 0%, #ffd23f 20%, #ff6a00 45%, #d1100088 70%, transparent 75%);
-  filter: blur(6px); animation: flame 1.1s ease-in-out infinite alternate; mix-blend-mode: screen; }
-body[data-skin="fire"] .fx i:nth-child(1) { left: -4%; animation-delay: -.2s; } body[data-skin="fire"] .fx i:nth-child(2) { left: 9%; animation-delay: -.7s; height: 95%; }
-body[data-skin="fire"] .fx i:nth-child(3) { left: 22%; animation-delay: -.4s; } body[data-skin="fire"] .fx i:nth-child(4) { left: 36%; animation-delay: -.9s; height: 100%; }
-body[data-skin="fire"] .fx i:nth-child(5) { left: 50%; animation-delay: -.1s; } body[data-skin="fire"] .fx i:nth-child(6) { left: 63%; animation-delay: -.6s; height: 92%; }
-body[data-skin="fire"] .fx i:nth-child(7) { left: 76%; animation-delay: -.3s; } body[data-skin="fire"] .fx i:nth-child(8) { left: 89%; animation-delay: -.8s; height: 98%; }
+[data-skin="fire"] { background: #140503; }
+[data-skin="fire"] .fx { opacity: 1; }
+[data-skin="fire"] .fx i { position: absolute; bottom: -30%; width: 22%; height: 80%; border-radius: 50% 50% 20% 20%;
+  /* soft edges drawn into the gradient (no live blur filter: it would repaint every frame, on every phone) */
+  background: radial-gradient(ellipse at 50% 90%, #fff5 0%, #ffd23fcc 18%, #ff6a00aa 40%, #d1100055 62%, transparent 74%);
+  animation: flame 1.1s ease-in-out infinite alternate; will-change: transform, opacity; }
+[data-skin="fire"] .fx i:nth-child(1) { left: -4%; animation-delay: -.2s; } [data-skin="fire"] .fx i:nth-child(2) { left: 9%; animation-delay: -.7s; height: 95%; }
+[data-skin="fire"] .fx i:nth-child(3) { left: 22%; animation-delay: -.4s; } [data-skin="fire"] .fx i:nth-child(4) { left: 36%; animation-delay: -.9s; height: 100%; }
+[data-skin="fire"] .fx i:nth-child(5) { left: 50%; animation-delay: -.1s; } [data-skin="fire"] .fx i:nth-child(6) { left: 63%; animation-delay: -.6s; height: 92%; }
+[data-skin="fire"] .fx i:nth-child(7) { left: 76%; animation-delay: -.3s; } [data-skin="fire"] .fx i:nth-child(8) { left: 89%; animation-delay: -.8s; height: 98%; }
 @keyframes flame { 0% { transform: translateY(6%) scaleY(.85) skewX(-4deg); opacity: .75; } 100% { transform: translateY(-8%) scaleY(1.08) skewX(5deg); opacity: 1; } }
-body[data-skin="fire"] .neck { background: linear-gradient(0deg, #3a0d02cc, #1a0703cc); box-shadow: inset 0 0 0 3px #ff6a00aa, 0 0 40px #ff3d0088; }
-body[data-skin="fire"] .fret { box-shadow: 0 0 14px #ff6a00, inset 0 0 18px #ff6a0055; }
+[data-skin="fire"] .neck { background: linear-gradient(0deg, #3a0d02cc, #1a0703cc); box-shadow: inset 0 0 0 3px #ff6a00aa, 0 0 40px #ff3d0088; }
+[data-skin="fire"] .fret { box-shadow: 0 0 14px #ff6a00, inset 0 0 18px #ff6a0055; }
 
 /* Chicken: a henhouse yellow, and every fret has googly eyes that roll about. */
-body[data-skin="chicken"] { background: repeating-radial-gradient(circle at 20% 30%, #fff3c4 0 18px, #ffe68a 18px 36px); }
-body[data-skin="chicken"] .neck { background: #f7d56acc; box-shadow: inset 0 0 0 3px #c0392b, 0 6px 30px #0004; }
-body[data-skin="chicken"] .fret { background: #fffbe8; }
-body[data-skin="chicken"] .fret small { color: #7a4a00; }
-body[data-skin="chicken"] .fret .eyes { display: flex; }
+[data-skin="chicken"] { background: repeating-radial-gradient(circle at 20% 30%, #fff3c4 0 18px, #ffe68a 18px 36px); }
+[data-skin="chicken"] .neck { background: #f7d56acc; box-shadow: inset 0 0 0 3px #c0392b, 0 6px 30px #0004; }
+[data-skin="chicken"] .fret { background: #fffbe8; }
+[data-skin="chicken"] .fret small { color: #7a4a00; }
+[data-skin="chicken"] .fret .eyes { display: flex; }
 .fret .eyes b { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid #222; position: relative; }
 .fret .eyes b::after { content: ""; position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #111; left: 6px; top: 6px; animation: googly 1.7s infinite; }
 .fret.f1 .eyes b::after { animation-delay: -.4s; } .fret.f2 .eyes b::after { animation-delay: -.9s; } .fret.f3 .eyes b::after { animation-delay: -1.3s; } .fret.f4 .eyes b::after { animation-delay: -.2s; }
 @keyframes googly { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(5px, 4px); } 45% { transform: translate(-5px, 3px); } 70% { transform: translate(3px, -5px); } }
-body[data-skin="chicken"] .fret.on .eyes b::after { animation: none; transform: translate(0, 6px); }
-body[data-skin="chicken"] .say { color: #fff; text-shadow: 0 3px 0 #7a4a00, 0 0 20px #fff; }
-body[data-skin="chicken"] #seatTag, body[data-skin="chicken"] #link { color: #4a2c00; background: #ffffffaa; }
+[data-skin="chicken"] .fret.on .eyes b::after { animation: none; transform: translate(0, 6px); }
+[data-skin="chicken"] .say { color: #fff; text-shadow: 0 3px 0 #7a4a00, 0 0 20px #fff; }
+[data-skin="chicken"] #seatTag, [data-skin="chicken"] #link { color: #4a2c00; background: #ffffffaa; }
 @media (prefers-reduced-motion: reduce) { .fx i, .fret .eyes b::after, .say.go { animation: none !important; } }
-body[data-skin="chicken"] .gbtn.star { color: #7a2e00; border-color: #c0392b; background: #fffbe8; }
-body[data-skin="chicken"] .gbtn.pause { color: #4a2c00; border-color: #7a4a00; background: #fffbe8aa; }
+[data-skin="chicken"] .gbtn.star { color: #7a2e00; border-color: #c0392b; background: #fffbe8; }
+[data-skin="chicken"] .gbtn.pause { color: #4a2c00; border-color: #7a4a00; background: #fffbe8aa; }
 /* Meshy skin art (12-16): a picture behind each skin, made with Meshy and baked to still images (the pad barely moves, so it costs
    nothing at play time). The neck keeps a dark scrim so the frets stay readable; the fire skin's flames still play on top. */
-body[data-skin="stage"] { background: #07091a url(skin-stage.webp) center / cover no-repeat; }
-body[data-skin="stage"] .neck { background: linear-gradient(90deg, #120a1ccc, #1c1030d9 50%, #120a1ccc); }
-body[data-skin="fire"] { background: #140503 url(skin-fire.webp) center bottom / cover no-repeat; }
-body[data-skin="chicken"] { background: #e9b24a url(skin-chicken.webp) center / cover no-repeat; }
-body[data-skin="chicken"] .neck { background: #f7d56ad9; }
+[data-skin="stage"] { background: #07091a url(skin-stage.webp) center / cover no-repeat; }
+[data-skin="stage"] .neck { background: linear-gradient(90deg, #120a1ccc, #1c1030d9 50%, #120a1ccc); }
+[data-skin="fire"] { background: #140503 url(skin-fire.webp) center bottom / cover no-repeat; }
+[data-skin="chicken"] { background: #e9b24a url(skin-chicken.webp) center / cover no-repeat; }
+[data-skin="chicken"] .neck { background: #f7d56ad9; }
 
 /* The skins' pictures (made with Meshy, baked to still images): the scene fills the screen, and the neck is a dark
    (or, for the chicken, straw) panel over it so the frets read the same on every skin. */
-body[data-skin="stage"] { background: #05060f url(skin-stage.webp) center / cover no-repeat; }
-body[data-skin="stage"] .neck { background: rgba(10, 8, 20, .72); backdrop-filter: blur(2px); }
-body[data-skin="fire"] { background: #140503 url(skin-fire.webp) center / cover no-repeat; }
-body[data-skin="fire"] .neck { background: rgba(20, 4, 2, .7); }
-body[data-skin="chicken"] { background: #f3d58a url(skin-chicken.webp) center / cover no-repeat; }
-body[data-skin="chicken"] .neck { background: rgba(247, 213, 106, .9); }
-body[data-skin="fire"] .gbtn.pause, body[data-skin="stage"] .gbtn.pause { background: rgba(10, 6, 12, .75); color: #e9edf5; border-color: #8a93a6; }
+[data-skin="stage"] { background: #05060f url(skin-stage.webp) center / cover no-repeat; }
+[data-skin="stage"] .neck { background: rgba(10, 8, 20, .72); backdrop-filter: blur(2px); }
+[data-skin="fire"] { background: #140503 url(skin-fire.webp) center / cover no-repeat; }
+[data-skin="fire"] .neck { background: rgba(20, 4, 2, .7); }
+[data-skin="chicken"] { background: #f3d58a url(skin-chicken.webp) center / cover no-repeat; }
+[data-skin="chicken"] .neck { background: rgba(247, 213, 106, .9); }
+[data-skin="fire"] .gbtn.pause, [data-skin="stage"] .gbtn.pause { background: rgba(10, 6, 12, .75); color: #e9edf5; border-color: #8a93a6; }
+
+/* All three pictures stay laid out (and so decoded and in the GPU) behind the pad; the worn skin's is shown. */
+#pad::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url(skin-stage.webp) center / cover no-repeat, url(skin-fire.webp) center / cover no-repeat, url(skin-chicken.webp) center / cover no-repeat;
+  opacity: .001; }
+.warm { position: absolute; inset: 0; opacity: .01; pointer-events: none; z-index: -1; }
+.warm .fx { opacity: 1; }
