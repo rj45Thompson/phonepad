@@ -67,7 +67,8 @@ class Link {                                      // one socket to the relay; ta
   constructor(page) { this.page = page; this.ws = null; this.code = null; this.token = null; this.until = 0; this.closedOnPurpose = false; this.direct = new DirectLink(this); }
   open(code) {
     this.code = code;
-    try { this.token = sessionStorage.getItem('phonepad:' + code); } catch { this.token = null; }
+    // Kept per phone, not per tab: someone who drops out and scans the QR again gets their own seat back, mid-song.
+    try { this.token = localStorage.getItem('phonepad:' + code); } catch { this.token = null; }
     this.until = 0;
     this.connect();
   }
@@ -83,7 +84,7 @@ class Link {                                      // one socket to the relay; ta
   onMessage(m, direct = false) {
     if (m.t === 'seat') {
       this.token = m.token;
-      try { sessionStorage.setItem('phonepad:' + this.code, m.token); } catch { /* private mode: a rejoin gets a new seat */ }
+      try { localStorage.setItem('phonepad:' + this.code, m.token); } catch { /* private mode: a rejoin gets a new seat */ }
       this.until = 0;
       this.page.seated(m);
     } else if (m.t === 'ping') {                  // answered on the path it came by, so the game measures that path
