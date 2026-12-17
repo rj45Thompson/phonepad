@@ -93,6 +93,8 @@ class Link {                                      // one socket to the relay; ta
     } else if (m.t === 'sig') this.direct.signal(m.d).catch((e) => this.page.status('Direct link failed: ' + e.message));
     else if (m.t === 'rumble') { buzz(m.ms); if (this.page.guitar) this.page.guitar.judged(m.ms); }
     else if (m.t === 'layout') this.page.layout(m.layout, m.labels);
+    else if (m.t === 'host_away') this.page.status('The TV is reloading...');
+    else if (m.t === 'host_back') this.page.path(this.direct.open ? 'direct' : 'relay');
     else if (m.t === 'host_gone') { this.closedOnPurpose = true; this.page.ended('The game has closed.'); }
     else if (m.t === 'error') {
       this.closedOnPurpose = true;

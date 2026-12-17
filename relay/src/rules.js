@@ -72,7 +72,8 @@ export function readHello(raw) {                 // UC-1.1: the host's first mes
   if (!Number.isInteger(m.seats) || m.seats < 1 || m.seats > MAX_SEATS) return fail('seats must be a whole number 1-' + MAX_SEATS);
   const l = readLabels(m.labels);
   if (!l.ok) return l;
-  return { ok: true, hello: { layout: m.layout, seats: m.seats, labels: l.labels } };
+  // keep: the game asks for a room that survives its own page being reloaded (room.js). Only said when true.
+  return { ok: true, hello: { layout: m.layout, seats: m.seats, labels: l.labels, ...(m.keep === true ? { keep: true } : {}) } };
 }
 
 const unit = (v, lo) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= 1;

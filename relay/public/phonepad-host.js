@@ -124,11 +124,14 @@ class JoinOverlay {                               // UC-1.1: the QR code, the ad
 export class PhonePad {
   static async start(opts) { const p = new PhonePad(opts); await p.open(); return p; }
 
-  constructor({ relay, layout = 'pad', seats = 4, labels = {}, direct = true, place = null, onJoin = null, onLeave = null }) {
+  // keep: ask for a room that survives this page being reloaded; then pass { resume: { code, key } } (from .code and .key)
+  // to the next PhonePad.start and the same phones come back in their seats.
+  constructor({ relay, layout = 'pad', seats = 4, labels = {}, direct = true, place = null, onJoin = null, onLeave = null, keep = false, resume = null }) {
     if (!relay) throw new Error('PhonePad.start: relay is required (the address of your PhonePad relay)');
     if (direct && typeof RTCPeerConnection === 'undefined') throw new Error('PhonePad.start: this browser has no WebRTC; pass direct: false to send input through the relay');
     this.relay = relay.replace(/\/$/, '');
-    this.hello = { t: 'hello', layout, seats, labels };
+    this.hello = { t: 'hello', layout, seats, labels, ...(keep ? { keep: true } : {}) };
+    this.resume = resume; this.key = null;
     this.useDirect = direct;
     this.onJoin = onJoin; this.onLeave = onLeave;
     this.pads = new Map();                        // seat -> VirtualGamepad
@@ -144,13 +147,13 @@ export class PhonePad {
 
   open() {
     return new Promise((resolve, reject) => {
-      const ws = new WebSocket(this.relay.replace(/^http/, 'ws') + '/ws/host');
+      const ws = new WebSocket(this.relay.replace(/^http/, 'ws') + '/ws/host' + (this.resume ? '?resume=' + encodeURIComponent(this.resume.code) + '&key=' + encodeURIComponent(this.resume.key) : ''));
       this.ws = ws;
       let opened = false;
       ws.onopen = () => ws.send(JSON.stringify(this.hello));
       ws.onmessage = (e) => {
         const m = JSON.parse(e.data);
-        if (m.t === 'room') { opened = true; this.code = m.code; this.join = m.join; this.qr = m.qr; this.installGamepads(); this.overlay.render(); resolve(this); }
+        if (m.t === 'room') { opened = true; this.code = m.code; this.join = m.join; this.qr = m.qr; this.key = m.key || null; this.installGamepads(); this.overlay.render(); resolve(this); }
         else if (m.t === 'error' && !opened) { this.fail('The relay refused the room: ' + m.why); reject(new Error(this.error)); }
         else this.onMessage(m);
       };

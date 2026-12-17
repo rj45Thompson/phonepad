@@ -19,6 +19,15 @@ export default {
     if (url.pathname === '/ws/host') {
       if (!upgrade) return text(426, 'a WebSocket upgrade is required');
       if (!R.allowedHost(origin, env.HOST_ORIGINS, env.ALLOW_NO_ORIGIN_HOSTS === 'true', url.origin)) return text(403, 'this game\'s origin is not on HOST_ORIGINS: ' + origin);
+      const resume = url.searchParams.get('resume');
+      if (resume) {                               // a reloaded game takes back the room it kept
+        const code = R.readCode(resume);
+        if (!code) return text(400, 'not a room code');
+        const headers = new Headers(request.headers);
+        headers.set('x-role', 'host'); headers.set('x-code', code); headers.set('x-self', url.origin);
+        headers.set('x-resume', url.searchParams.get('key') || '-');
+        return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(new Request(request, { headers }));
+      }
       for (let tries = 0; tries < 8; tries++) {  // a code already in use answers 409; another random code is tried
         const code = R.makeCode(crypto.getRandomValues(new Uint8Array(R.CODE_LENGTH)));
         const headers = new Headers(request.headers);

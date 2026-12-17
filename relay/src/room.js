@@ -7,6 +7,7 @@ import * as R from './rules.js';
 
 const send = (ws, msg) => { try { ws.send(JSON.stringify(msg)); } catch { /* the socket is closing; its close handler cleans up */ } };
 const shut = (ws, code, why) => { try { ws.close(code, why); } catch { /* already closed */ } };
+const AWAY_MS = 60000;                           // how long a kept room waits for its game's page to come back
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
@@ -19,7 +20,9 @@ export class Room extends DurableObject {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     if (role === 'host') {
-      if (this.ctx.getWebSockets('host').length) return new Response('room in use', { status: 409 });
+      const key = request.headers.get('x-resume');
+      if (key) return this.resume(request, server, client, key);
+      if (this.ctx.getWebSockets('host').length || (await this.ctx.storage.get('room'))?.keep) return new Response('room in use', { status: 409 });
       await this.ctx.storage.deleteAll();        // a fresh room: nothing from an earlier game under this code
       this.ctx.acceptWebSocket(server, ['host']);
       server.serializeAttachment({ role: 'host', code: request.headers.get('x-code'), self: request.headers.get('x-self') });
@@ -42,6 +45,27 @@ export class Room extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
     return new Response('no role', { status: 400 });
+  }
+
+  async resume(request, server, client, key) {   // the kept room's game is back: same code, same phones, same seats
+    const room = await this.ctx.storage.get('room');
+    if (!room || !room.keep || room.key !== key) return this.refuse(server, client, 4004, 'no_room');
+    for (const old of this.ctx.getWebSockets('host')) { old.serializeAttachment({ ...old.deserializeAttachment(), replaced: true }); shut(old, 1000, 'replaced'); }
+    await this.ctx.storage.deleteAlarm();
+    this.ctx.acceptWebSocket(server, ['host']);
+    server.serializeAttachment({ role: 'host', code: room.code, self: request.headers.get('x-self') });
+    send(server, { t: 'room', code: room.code, join: room.join, qr: R.qrBits(room.join), layout: room.layout, seats: room.seats, key: room.key, resumed: true });
+    for (const p of this.ctx.getWebSockets('phone')) {
+      send(p, { t: 'host_back' });
+      send(server, { t: 'join', seat: p.deserializeAttachment().seat, rejoin: true });
+    }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async alarm() {                                // a kept room whose game never came back closes like any other
+    if (this.ctx.getWebSockets('host').length) return;
+    for (const p of this.ctx.getWebSockets('phone')) { send(p, { t: 'host_gone' }); shut(p, 4001, 'host_gone'); }
+    await this.ctx.storage.deleteAll();
   }
 
   refuse(server, client, code, why) {            // a browser cannot read an HTTP error on a socket, so say it on the socket
@@ -68,9 +92,13 @@ export class Room extends DurableObject {
       const h = R.readHello(raw);
       if (!h.ok) { send(ws, { t: 'error', why: h.why }); return shut(ws, 4400, h.why.slice(0, 120)); }
       const join = R.joinUrl(who.self, who.code, h.hello.layout);
-      const open = { ...h.hello, code: who.code, join };
+      const open = { ...h.hello, code: who.code, join, ...(h.hello.keep ? { key: crypto.randomUUID() } : {}) };
       await this.ctx.storage.put('room', open);
-      return send(ws, { t: 'room', code: who.code, join, qr: R.qrBits(join), layout: open.layout, seats: open.seats });
+      return send(ws, { t: 'room', code: who.code, join, qr: R.qrBits(join), layout: open.layout, seats: open.seats, ...(open.key ? { key: open.key } : {}) });
+    }
+    if (room.keep) {                             // a resumed game says hello again: it may bring new labels
+      const h = R.readHello(raw);
+      if (h.ok) return void (await this.ctx.storage.put('room', { ...room, layout: h.hello.layout, labels: h.hello.labels }));
     }
     const r = R.readHost(raw, room.seats);
     if (!r.ok) return send(ws, { t: 'error', why: r.why });   // a host's bad message is reported, the room stays open
@@ -91,6 +119,12 @@ export class Room extends DurableObject {
     shut(ws, 1000, 'closed');
     if (!who) return;
     if (who.role === 'host') {                   // UC-1 alternate 6a: the game closed, so the room does
+      if (who.replaced) return;
+      if ((await this.ctx.storage.get('room'))?.keep) {   // ...unless it asked to be kept: it may only be reloading
+        for (const p of this.ctx.getWebSockets('phone')) send(p, { t: 'host_away' });
+        await this.ctx.storage.setAlarm(Date.now() + AWAY_MS);
+        return;
+      }
       for (const p of this.ctx.getWebSockets('phone')) { send(p, { t: 'host_gone' }); shut(p, 4001, 'host_gone'); }
       await this.ctx.storage.deleteAll();
       return;

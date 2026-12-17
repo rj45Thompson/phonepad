@@ -55,6 +55,32 @@ async function main() {
     const lib = await fetch(BASE + '/phonepad-host.js');
     check('phonepad-host.js is served to any page (CORS *)', lib.ok && lib.headers.get('access-control-allow-origin') === '*', 'acao=' + lib.headers.get('access-control-allow-origin'));
 
+    // a room a game asked to keep survives that game's page reloading
+    {
+      const O = 'http://127.0.0.1:8833';
+      const h1 = sock('/ws/host', O); await opened(h1);
+      h1.json({ t: 'hello', layout: 'pad', seats: 4, labels: {}, keep: true });
+      const r1 = await h1.next('room');
+      check('a kept room comes with a key', typeof r1.key === 'string' && r1.key.length > 10);
+      const ph = sock('/ws/phone/' + r1.code, self); await opened(ph);
+      const seat = await ph.next('seat');
+      await h1.next('join');
+      h1.close();
+      check('when a kept room\'s game drops, its phones are told it is away, not gone', !!(await ph.next('host_away')));
+      const wrong = sock('/ws/host?resume=' + r1.code + '&key=nope', O); await opened(wrong);
+      check('a wrong key cannot take the room', (await wrong.next('error')).why === 'no_room');
+      const h2 = sock('/ws/host?resume=' + r1.code + '&key=' + r1.key, O); await opened(h2);
+      const r2 = await h2.next('room');
+      check('the reloaded game gets the same code back', r2.code === r1.code && r2.resumed === true);
+      const back = await h2.next('join');
+      check('and is told its phone is still in the same seat', back.seat === seat.seat && back.rejoin === true);
+      check('and the phone is told the game is back', !!(await ph.next('host_back')));
+      h2.json({ t: 'hello', layout: 'pad', seats: 4, labels: {}, keep: true });
+      ph.json({ t: 's', b: 1, a: [0, 0, 0, 0], p: [0, 0] });
+      check('the phone\'s input reaches the reloaded game', (await h2.next('s')).seat === seat.seat);
+      ph.close(); h2.close();
+    }
+
     // 1a / origins
     const evil = sock('/ws/host', 'https://evil.example');
     check('a host page not on HOST_ORIGINS is refused', (await evil.failed) === 403);
